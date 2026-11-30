@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.8.0](https://github.com/yshrsmz/mewbell/compare/v0.7.2...v0.8.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* macOS 26 の Mac と Intel Mac では動かない。0.7.2 までの版を使う。
+
+### Features
+
+* 対応 OS の下限を macOS 27 に上げ、arm64 だけでビルドする（update-minimum-macos-27） ([#112](https://github.com/yshrsmz/mewbell/issues/112)) ([08d9cd0](https://github.com/yshrsmz/mewbell/commit/08d9cd020dedb25d01c2868178a44cd829e99721))
+
 ## [0.7.2](https://github.com/yshrsmz/mewbell/compare/v0.7.1...v0.7.2) (2026-11-30)
 
 
