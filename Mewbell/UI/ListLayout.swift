@@ -14,6 +14,15 @@ enum ListLayout {
     static let headingHeight: CGFloat = 24
     /// 区画の中の文（取得とトークンの状態、未読が無いこと、操作の失敗、案内とコマンドの行）の、行と行の間隔
     static let noteSpacing: CGFloat = 6
+    /// 一覧の間隔。一覧は遅延生成のため 1 つの `LazyVStack` に間隔 0 で並べ、要素の上にこの間隔を付ける。
+    /// アカウントの区画と区画の間
+    static let accountSpacing: CGFloat = 16
+    /// 区画の中の行（見出し、取得の状態、操作の失敗、案内）の間と、区画の上の部分と最初のリポジトリの見出しの間
+    static let sectionSpacing: CGFloat = 8
+    /// リポジトリのグループとグループの間
+    static let repositorySpacing: CGFloat = 10
+    /// リポジトリの見出しとスレッドの行、行と行の間
+    static let threadSpacing: CGFloat = 2
     /// スレッドの行とリポジトリ・アカウントの見出しの、アイコンのボタンの枠の大きさ（`ActionIcon`）
     static let actionIconSize: CGFloat = 22
 }

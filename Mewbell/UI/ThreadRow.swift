@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// スレッドの行。クリックでブラウザで開いて既読にする。マウスを載せると、開かずに既読・Done にするボタンが出る。
-struct ThreadRow: View {
+/// 表示に使う値で比べ、値が変わらなければ描き直さない（並べる側で `.equatable()` を付ける）。
+struct ThreadRow: View, Equatable {
     let thread: NotificationThread
     let open: () -> Void
     let markRead: () -> Void
@@ -19,6 +20,12 @@ struct ThreadRow: View {
         self.markRead = markRead
         self.markDone = markDone
         _isHovering = State(initialValue: isHovering)
+    }
+
+    /// 表示に使う値（スレッド。状態とイベントの詳細を含む）だけを比べる。操作のクロージャは、同じスレッドなら
+    /// 同じ操作を呼ぶので比べない（比べると、親が描き直されるたびに新しいクロージャで一致せず、全行を描き直す）
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.thread == rhs.thread
     }
 
     var body: some View {

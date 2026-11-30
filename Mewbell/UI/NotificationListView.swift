@@ -56,12 +56,16 @@ struct NotificationListView: View {
             .font(.callout)
         } else {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                // 見えている分だけ作るように、区画の上の部分・リポジトリの見出し・スレッドの行を、この `LazyVStack` の
+                // 直接の子として平らに並べる（区画やグループを `VStack` で包むと、その中はすべて作られる）。
+                // 間隔は各要素の上に付ける（`ListLayout`）
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(shown) { status in
                         AccountSectionView(
                             status: status, feed: feeds[status.id], repositories: repositories[status.id] ?? [],
                             participatingOnly: participatingOnly(status.id),
-                            expansion: expansion.state(for: status.id), actions: actions)
+                            expansion: expansion.state(for: status.id), actions: actions,
+                            isFirst: status.id == shown.first?.id)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -199,6 +203,42 @@ private struct HidesScrollIndicatorsWhileAnimating: ViewModifier {
     return NotificationListView(
         statuses: [AccountStatus(account: alice, tokenState: .ready)], feeds: feeds,
         repositories: feeds.mapValues { RepositoryGroup.groups(from: $0.threads) },
+        expansion: ListExpansion(), actions: .none
+    )
+    .padding()
+    .frame(width: 380)
+}
+
+// 一覧を打ち切る上限（500 件）の未読で、描画の重さを測る（Instruments の SwiftUI のテンプレート）
+#Preview("500 unread") {
+    let alice = Account(id: AccountID(host: "github.com", user: "alice"), isActive: true)
+    let dave = Account(id: AccountID(host: "acme.ghe.com", user: "dave"), isActive: true)
+    let now = Date()
+    let kinds: [SubjectKind] = [.pullRequest, .issue, .release, .discussion]
+    let titles = [
+        "Fix the login flow",
+        "Make the menu bar popover remember its scroll position across openings and restarts",
+    ]
+    func threads(for account: Account, count: Int) -> [NotificationThread] {
+        (0..<count).compactMap { index in
+            RepositoryName(owner: account.id.user, name: "repo-\(index % 15)").map { repository in
+                NotificationThread(
+                    id: "\(account.id.user)-\(index)",
+                    reason: index.isMultiple(of: 3) ? "review_requested" : "subscribed",
+                    updatedAt: now.addingTimeInterval(-Double(index) * 300), title: titles[index % titles.count],
+                    kind: kinds[index % kinds.count], subjectURL: nil, repository: repository,
+                    detailsSubject: index.isMultiple(of: 2) ? .number("\(1000 + index)") : nil,
+                    details: index.isMultiple(of: 4) ? ThreadDetails(state: .open, event: nil) : nil)
+            }
+        }
+    }
+    let feeds = [
+        alice.id: FeedState(phase: .loaded(updatedAt: now), threads: threads(for: alice, count: 300)),
+        dave.id: FeedState(phase: .loaded(updatedAt: now), threads: threads(for: dave, count: 200)),
+    ]
+    return NotificationListView(
+        statuses: [AccountStatus(account: alice, tokenState: .ready), AccountStatus(account: dave, tokenState: .ready)],
+        feeds: feeds, repositories: feeds.mapValues { RepositoryGroup.groups(from: $0.threads) },
         expansion: ListExpansion(), actions: .none
     )
     .padding()

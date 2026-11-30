@@ -2,6 +2,8 @@ import AppKit
 import SwiftUI
 
 /// 1 アカウントの見出し、取得の状態、リポジトリごとのスレッド。
+/// 一覧の `LazyVStack` の中で見えている分だけ作られるように、全体を 1 つのコンテナで包まず、区画の上の部分・
+/// リポジトリの見出し・スレッドの行を、一覧の直接の子として返す。
 struct AccountSectionView: View {
     let status: AccountStatus
     let feed: FeedState?
@@ -11,13 +13,17 @@ struct AccountSectionView: View {
     /// このアカウントの折りたたみの状態（ほかのアカウントの状態は読まない）
     let expansion: AccountExpansion
     let actions: ThreadListActions
+    /// 一覧の最初の区画か（最初の区画の上には間隔を空けない）
+    var isFirst = false
 
     private var account: Account { status.account }
 
     var body: some View {
         let disclosure = AccountDisclosure(
             tokenState: status.tokenState, feed: feed, isStoredCollapsed: expansion.isCollapsed)
-        VStack(alignment: .leading, spacing: 8) {
+        // 折りたたんでも、取得の状態と操作の失敗は出し続ける
+        let showsList = disclosure.showsThreads && !disclosure.isCollapsed
+        VStack(alignment: .leading, spacing: ListLayout.sectionSpacing) {
             // ホバーと確認の状態は見出しが持つ（マウスを載せるたびに、区画のスレッドまで描き直さないように）
             AccountHeadingView(
                 status: status, feed: feed, disclosure: disclosure, participatingOnly: participatingOnly,
@@ -43,28 +49,21 @@ struct AccountSectionView: View {
                     if let failure = feed.actionFailure {
                         ActionFailureView(failure: failure, account: account)
                     }
-                    // 折りたたんでも、取得の状態と操作の失敗は出し続ける
-                    if disclosure.showsThreads && !disclosure.isCollapsed {
-                        threads()
-                    }
                 }
+            }
+            if showsList && repositories.isEmpty {
+                Text("No unread notifications")
+                    .foregroundStyle(.secondary)
+                    .sectionNote()
             }
         }
-    }
-
-    @ViewBuilder private func threads() -> some View {
-        if repositories.isEmpty {
-            Text("No unread notifications")
-                .foregroundStyle(.secondary)
-                .sectionNote()
-        } else {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(repositories) { group in
-                    RepositoryGroupView(
-                        group: group, account: account.id, expansion: expansion, actions: actions)
-                }
+        .padding(.top, isFirst ? 0 : ListLayout.accountSpacing)
+        if showsList {
+            ForEach(repositories) { group in
+                RepositoryGroupView(
+                    group: group, account: account.id, expansion: expansion, actions: actions,
+                    isFirst: group.id == repositories.first?.id)
             }
-            .padding(.leading, ListLayout.contentIndent)
         }
     }
 }
