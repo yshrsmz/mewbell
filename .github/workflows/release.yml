@@ -22,8 +22,8 @@ permissions:
 
 env:
   # ランナーの Xcode。イメージが変わって見つからなくなったら、手元の Xcode とそろえて上げる
-  XCODE_APP: /Applications/Xcode_27.2_beta_2.app
-  XCODE_BUILD: 27B5028f
+  XCODE_APP: /Applications/Xcode_27.2.app
+  XCODE_BUILD: 27B52
 
 jobs:
   release-please:
