@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.2](https://github.com/yshrsmz/mewbell/compare/v0.7.1...v0.7.2) (2026-11-30)
+
+
+### Bug Fixes
+
+* **ci:** リリースのビルドの Xcode を 27.2 の正式版に上げる ([#110](https://github.com/yshrsmz/mewbell/issues/110)) ([0daf797](https://github.com/yshrsmz/mewbell/commit/0daf79760837479f94956737cae3f622cb75edc5))
+
 ## [0.7.1](https://github.com/yshrsmz/mewbell/compare/v0.7.0...v0.7.1) (2026-11-30)
 
 
