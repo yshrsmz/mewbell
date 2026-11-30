@@ -1,11 +1,12 @@
 import SwiftUI
 
-/// 1 つのリポジトリの見出しとスレッド。見出しで折りたたむ。見出しにマウスを載せると、グループのスレッドを
-/// まとめて既読・Done にするボタンが出る。Done は 2 回押して実行する（コンテキストメニューと VoiceOver からは確認の表示にするだけ）。
-struct RepositoryGroupView: View {
+/// リポジトリの見出し。見出しにマウスを載せると、グループのスレッドをまとめて既読・Done にするボタンが出る。
+/// Done は 2 回押して実行する（コンテキストメニューと VoiceOver からは確認の表示にするだけ）。見出しで折りたたむ。
+/// 表示に使う値で比べ、値が変わらなければ描き直さない（並べる側で `.equatable()` を付ける）。
+struct RepositoryHeadingView: View, Equatable {
     let group: RepositoryGroup
     let account: AccountID
-    /// このアカウントの折りたたみの状態
+    /// このアカウントの折りたたみの状態（Observation で描き直されるので、比べる値には入れない）
     let expansion: AccountExpansion
     let actions: ThreadListActions
 
@@ -27,6 +28,12 @@ struct RepositoryGroupView: View {
         _confirmingDone = State(initialValue: confirmingDone)
     }
 
+    /// 表示と操作の対象を決める値（グループのスレッドとアカウント）だけを比べる。操作のクロージャは、同じグループと
+    /// アカウントなら同じ操作を呼ぶので比べない。折りたたみの状態は Observation で描き直される
+    nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.group == rhs.group && lhs.account == rhs.account
+    }
+
     private var isCollapsed: Bool { expansion.isRepositoryCollapsed(group.repository) }
     private var labels: RepositoryActionLabels {
         RepositoryActionLabels(repository: group.repository.description, count: group.threads.count)
@@ -35,52 +42,41 @@ struct RepositoryGroupView: View {
     private var showsActions: Bool { isHovering || confirmingDone }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            // 操作のボタンは開閉のボタンの中に入れず、上に重ねる（見出しのクリックと奪い合わないように）
-            DisclosureButton(
-                isCollapsed: isCollapsed, name: group.repository.description,
-                count: group.threads.count, isHovering: isHovering,
-                trailingInset: showsActions ? actionsWidth : 0
+        // 操作のボタンは開閉のボタンの中に入れず、上に重ねる（見出しのクリックと奪い合わないように）
+        DisclosureButton(
+            isCollapsed: isCollapsed, name: group.repository.description,
+            count: group.threads.count, isHovering: isHovering,
+            trailingInset: showsActions ? actionsWidth : 0
+        ) {
+            expansion.toggleRepository(group.repository)
+        } label: {
+            OneLineText(text: group.repository.description, truncation: .middle)
+                .font(.subheadline.weight(.semibold))
+        }
+        // ホバーのボタンを使えない VoiceOver でも操作できるように（Done は確認の表示にするだけ）
+        .accessibilityAction(named: labels.read, markRead)
+        .accessibilityAction(named: labels.done) {
+            confirmingDone = true
+            // 見出しの表示が変わるだけでは何も読まれないので、確認を待っていることを知らせる
+            AccessibilityNotification.Announcement(labels.doneAccessibilityLabel(confirming: true)).post()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .headingActions(isShown: showsActions, width: $actionsWidth) {
+            HoverActionButtons.markReadButton(labels.read, action: markRead)
+            ConfirmingButton(
+                confirming: $confirmingDone, icon: ActionIcon("checkmark"),
+                confirmation: labels.confirmation, help: labels.doneHelp(confirming: confirmingDone),
+                accessibilityLabel: labels.doneAccessibilityLabel(confirming: confirmingDone),
+                // Done はスレッドごとに効くので、件数や最新が同じでも、スレッドが入れ替わったら確認からやり直す
+                target: group.threads.map(\.id)
             ) {
-                expansion.toggleRepository(group.repository)
-            } label: {
-                OneLineText(text: group.repository.description, truncation: .middle)
-                    .font(.subheadline.weight(.semibold))
+                actions.markGroupDone(group, account)
             }
-            // ホバーのボタンを使えない VoiceOver でも操作できるように（Done は確認の表示にするだけ）
-            .accessibilityAction(named: labels.read, markRead)
-            .accessibilityAction(named: labels.done) {
-                confirmingDone = true
-                // 見出しの表示が変わるだけでは何も読まれないので、確認を待っていることを知らせる
-                AccessibilityNotification.Announcement(labels.doneAccessibilityLabel(confirming: true)).post()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .headingActions(isShown: showsActions, width: $actionsWidth) {
-                HoverActionButtons.markReadButton(labels.read, action: markRead)
-                ConfirmingButton(
-                    confirming: $confirmingDone, icon: ActionIcon("checkmark"),
-                    confirmation: labels.confirmation, help: labels.doneHelp(confirming: confirmingDone),
-                    accessibilityLabel: labels.doneAccessibilityLabel(confirming: confirmingDone),
-                    // Done はスレッドごとに効くので、件数や最新が同じでも、スレッドが入れ替わったら確認からやり直す
-                    target: group.threads.map(\.id)
-                ) {
-                    actions.markGroupDone(group, account)
-                }
-            }
-            .onHover { isHovering = $0 }
-            .contextMenu {
-                Button("Mark All as Read", action: markRead)
-                Button("Mark All as Done") { confirmingDone = true }
-            }
-            if !isCollapsed {
-                ForEach(group.threads) { thread in
-                    ThreadRow(
-                        thread: thread,
-                        open: { actions.open(thread, account) },
-                        markRead: { actions.markRead(thread, account) },
-                        markDone: { actions.markDone(thread, account) })
-                }
-            }
+        }
+        .onHover { isHovering = $0 }
+        .contextMenu {
+            Button("Mark All as Read", action: markRead)
+            Button("Mark All as Done") { confirmingDone = true }
         }
     }
 
@@ -182,15 +178,15 @@ struct RepositoryActionLabels: Equatable {
     if let long {
         expansion.state(for: alice).toggleRepository(long.repository)
     }
-    return VStack(alignment: .leading, spacing: 12) {
+    return VStack(alignment: .leading, spacing: ListLayout.repositorySpacing) {
         if let app = group("octo/app", count: 2), let lib = group("octo/lib", count: 3), let long {
             // ホバー中、Done の確認中、長い名前を畳んだ見出しのホバー中
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: app, account: alice, expansion: expansion.state(for: alice), actions: .none, isHovering: true)
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: lib, account: alice, expansion: expansion.state(for: alice), actions: .none,
                 confirmingDone: true)
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: long, account: alice, expansion: expansion.state(for: alice), actions: .none, isHovering: true)
         }
     }

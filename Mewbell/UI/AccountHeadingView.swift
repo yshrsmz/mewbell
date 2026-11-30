@@ -5,7 +5,6 @@ import SwiftUI
 struct AccountHeadingView: View {
     let status: AccountStatus
     let feed: FeedState?
-    let disclosure: AccountDisclosure
     let participatingOnly: Bool
     /// このアカウントの折りたたみの状態
     let expansion: AccountExpansion
@@ -29,6 +28,7 @@ struct AccountHeadingView: View {
     }
 
     var body: some View {
+        let disclosure = AccountDisclosure(status: status, feed: feed, expansion: expansion)
         // 操作のボタンは開閉のボタンの中に入れず、上に重ねる（見出しのクリックと奪い合わないように。リポジトリの見出しと同じ）
         DisclosureButton(
             isCollapsed: disclosure.isCollapsed, name: account.displayName,
