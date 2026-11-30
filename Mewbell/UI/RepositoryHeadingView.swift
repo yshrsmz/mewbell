@@ -1,46 +1,8 @@
 import SwiftUI
 
-/// 1 つのリポジトリの見出しとスレッド。見出しで折りたたむ。
-/// 一覧の `LazyVStack` の中で見えている分だけ作られるように、見出しと行をコンテナで包まずに、一覧の直接の子として返す。
-/// 見出しと行は表示に使う値で比べ、値が変わらなければ描き直さない（`.equatable()`）。
-struct RepositoryGroupView: View {
-    let group: RepositoryGroup
-    let account: AccountID
-    /// このアカウントの折りたたみの状態
-    let expansion: AccountExpansion
-    let actions: ThreadListActions
-    /// アカウントの区画の最初のグループか（区画の上の部分との間隔は、グループの間より狭い）
-    var isFirst = false
-    /// プレビューで見出しのボタンと確認の表示を出しておくため（`RepositoryHeadingView` に渡す）
-    var isHovering = false
-    var confirmingDone = false
-
-    var body: some View {
-        RepositoryHeadingView(
-            group: group, account: account, expansion: expansion, actions: actions, isHovering: isHovering,
-            confirmingDone: confirmingDone
-        )
-        .equatable()
-        .padding(.top, isFirst ? ListLayout.sectionSpacing : ListLayout.repositorySpacing)
-        .padding(.leading, ListLayout.contentIndent)
-        if !expansion.isRepositoryCollapsed(group.repository) {
-            ForEach(group.threads) { thread in
-                ThreadRow(
-                    thread: thread,
-                    open: { actions.open(thread, account) },
-                    markRead: { actions.markRead(thread, account) },
-                    markDone: { actions.markDone(thread, account) }
-                )
-                .equatable()
-                .padding(.top, ListLayout.threadSpacing)
-                .padding(.leading, ListLayout.contentIndent)
-            }
-        }
-    }
-}
-
 /// リポジトリの見出し。見出しにマウスを載せると、グループのスレッドをまとめて既読・Done にするボタンが出る。
-/// Done は 2 回押して実行する（コンテキストメニューと VoiceOver からは確認の表示にするだけ）。
+/// Done は 2 回押して実行する（コンテキストメニューと VoiceOver からは確認の表示にするだけ）。見出しで折りたたむ。
+/// 表示に使う値で比べ、値が変わらなければ描き直さない（並べる側で `.equatable()` を付ける）。
 struct RepositoryHeadingView: View, Equatable {
     let group: RepositoryGroup
     let account: AccountID
@@ -216,16 +178,15 @@ struct RepositoryActionLabels: Equatable {
     if let long {
         expansion.state(for: alice).toggleRepository(long.repository)
     }
-    // 間隔は `RepositoryGroupView` が見出しの上に付ける
-    return VStack(alignment: .leading, spacing: 0) {
+    return VStack(alignment: .leading, spacing: ListLayout.repositorySpacing) {
         if let app = group("octo/app", count: 2), let lib = group("octo/lib", count: 3), let long {
             // ホバー中、Done の確認中、長い名前を畳んだ見出しのホバー中
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: app, account: alice, expansion: expansion.state(for: alice), actions: .none, isHovering: true)
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: lib, account: alice, expansion: expansion.state(for: alice), actions: .none,
                 confirmingDone: true)
-            RepositoryGroupView(
+            RepositoryHeadingView(
                 group: long, account: alice, expansion: expansion.state(for: alice), actions: .none, isHovering: true)
         }
     }

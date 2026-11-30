@@ -61,7 +61,7 @@
 
 ### A3. 状態は残す期間で置き場所を決め、正本は 1 か所に持つ
 
-- **原則**: ポップオーバーや設定ウィンドウを閉じれば消えてよい状態は View の `@State` に置く。起動している間だけ残す状態は `AppDelegate` が持つ `@MainActor` の型（`ListExpansion`）に置く。起動をまたいで残す状態は `AppSettings` と `SettingsStorage` を通して UserDefaults に置く。トークンは actor の中だけに置く。アカウントの一覧の状態の正本はポーラー（`AccountPoller`）が持ち、`NotificationStore` はポーラーが知らせた写しを持つ。一覧からすぐ外すのはよいが、外すかどうかの判断と状態からの除去はポーラーで行う。消えたアカウントの状態を捨てる規則は `DiscoveryState.retainedAccountIDs` の 1 か所にまとめ、捨てる判断は `NotificationStore.sync` の 1 か所で行う。`@Observable` にするのは View が読む型だけにし、観測の粒度は読む View の粒度に合わせる（`ListExpansion` は観測させず、アカウントごとの `AccountExpansion` を観測させる）。派生データは元のデータが変わる場所で 1 回だけ作り、描画の中では作らない。件数が増える一覧（ポップオーバーのスレッドの一覧）は、`ScrollView` の中の 1 つの `LazyVStack` の直接の子として、区画・見出し・行を平らに並べる（区画やグループの View は中身をコンテナで包まずに返す）。並ぶ View のうち数の多いもの（`ThreadRow`、`RepositoryHeadingView`）は `Equatable` にして表示と操作の対象を決める値だけを比べ、並べる側で `.equatable()` を付ける。操作のクロージャは比べない。
+- **原則**: ポップオーバーや設定ウィンドウを閉じれば消えてよい状態は View の `@State` に置く。起動している間だけ残す状態は `AppDelegate` が持つ `@MainActor` の型（`ListExpansion`）に置く。起動をまたいで残す状態は `AppSettings` と `SettingsStorage` を通して UserDefaults に置く。トークンは actor の中だけに置く。アカウントの一覧の状態の正本はポーラー（`AccountPoller`）が持ち、`NotificationStore` はポーラーが知らせた写しを持つ。一覧からすぐ外すのはよいが、外すかどうかの判断と状態からの除去はポーラーで行う。消えたアカウントの状態を捨てる規則は `DiscoveryState.retainedAccountIDs` の 1 か所にまとめ、捨てる判断は `NotificationStore.sync` の 1 か所で行う。`@Observable` にするのは View が読む型だけにし、観測の粒度は読む View の粒度に合わせる（`ListExpansion` は観測させず、アカウントごとの `AccountExpansion` を観測させる）。派生データは元のデータが変わる場所で 1 回だけ作り、描画の中では作らない。件数が増える一覧（ポップオーバーのスレッドの一覧）は、`ScrollView` の中の 1 つの `LazyVStack` の直接の子として、区画の上の部分・見出し・行を平らに並べる（要素をまとめて並べる View（`AccountThreadList`）は中身をコンテナで包まずに返し、観測の粒度に合わせてアカウントごとに置く）。要素の間の余白は要素を並べる側が付け、要素の View には兄弟の中での位置（最初かどうか）を渡さない。並ぶ View のうち数の多いもの（`ThreadRow`、`RepositoryHeadingView`）は `Equatable` にして表示と操作の対象を決める値だけを比べ、並べる側で `.equatable()` を付ける。操作のクロージャは比べない。
 - **理由**: 残す期間から置き場所が 1 つに決まる。正本と捨てる規則を 1 か所に置けば、経路ごとの食い違いが起きない。観測の粒度を View に合わせると、ある区画の操作でほかの区画が描き直されない。`LazyVStack` が遅延して作るのは直接の子だけなので、包んだコンテナの中は見えていなくてもすべて作られる。親が描き直されるたびにクロージャは作り直され、SwiftUI の比較では一致しないので、値で比べないと変わっていない行まで描き直す。
 - **採らなかった案**:
   - `@AppStorage` を View で直接使う: store や actor へ変更を伝える経路が View に散らばり、テストもしにくい
@@ -69,6 +69,7 @@
   - `NotificationStore` の側でだけ一覧から外す: ポーラーの状態に残っていると、次の `304` の後の知らせでスレッドが戻る
   - 一覧を `List` にする: 行の塗り・ホバー・余白が `NSTableView` の流儀になり、A16 の押せる要素の見た目を作り直すことになる
   - 操作を `@Environment` で渡して行からクロージャを無くす: 下位の View が操作を引数で受け取る形（A4）から外れる
+  - 要素の View が `isFirst` を受け取って自分の上の余白を決める: 要素が外側の並びを知ることになり、並びを変えるたびに要素も直すことになる
 - **適用外**: なし
 - **根拠**: add-system-notifications D4、add-thread-actions D5・D8、add-settings D1・D2、add-diagnostics D3、update-notification-list D1・D3・D4・D6、update-thread-list-rendering D1・D2・D4
 

@@ -1,33 +1,24 @@
 import AppKit
 import SwiftUI
 
-/// 1 アカウントの見出し、取得の状態、リポジトリごとのスレッド。
-/// 一覧の `LazyVStack` の中で見えている分だけ作られるように、全体を 1 つのコンテナで包まず、区画の上の部分・
-/// リポジトリの見出し・スレッドの行を、一覧の直接の子として返す。
-struct AccountSectionView: View {
+/// アカウントの区画の上の部分（見出し、取得の状態、操作の失敗、トークンの案内）。一覧の `LazyVStack` の 1 つの要素になる。
+struct AccountSectionHeader: View {
     let status: AccountStatus
     let feed: FeedState?
-    /// このアカウントのリポジトリのグループ（並べるだけで、ここではグループ分けをしない）
-    let repositories: [RepositoryGroup]
     var participatingOnly = false
     /// このアカウントの折りたたみの状態（ほかのアカウントの状態は読まない）
     let expansion: AccountExpansion
     let actions: ThreadListActions
-    /// 一覧の最初の区画か（最初の区画の上には間隔を空けない）
-    var isFirst = false
 
     private var account: Account { status.account }
 
     var body: some View {
-        let disclosure = AccountDisclosure(
-            tokenState: status.tokenState, feed: feed, isStoredCollapsed: expansion.isCollapsed)
-        // 折りたたんでも、取得の状態と操作の失敗は出し続ける
-        let showsList = disclosure.showsThreads && !disclosure.isCollapsed
         VStack(alignment: .leading, spacing: ListLayout.sectionSpacing) {
             // ホバーと確認の状態は見出しが持つ（マウスを載せるたびに、区画のスレッドまで描き直さないように）
             AccountHeadingView(
-                status: status, feed: feed, disclosure: disclosure, participatingOnly: participatingOnly,
-                expansion: expansion, actions: actions)
+                status: status, feed: feed,
+                disclosure: AccountDisclosure(status: status, feed: feed, expansion: expansion),
+                participatingOnly: participatingOnly, expansion: expansion, actions: actions)
             switch status.tokenState {
             case .fetching where feed == nil:
                 Text("Checking gh…")
@@ -51,18 +42,55 @@ struct AccountSectionView: View {
                     }
                 }
             }
-            if showsList && repositories.isEmpty {
+        }
+    }
+}
+
+/// アカウントの区画の、リポジトリの見出しとスレッドの行。一覧の `LazyVStack` が見えている分だけ作るように、
+/// コンテナで包まずに 1 つずつ一覧の要素として返し、要素の間隔はここで決める。
+/// 折りたたみの状態をアカウントごとに観測するため、アカウントごとに 1 つ置く（A3）。
+struct AccountThreadList: View {
+    let status: AccountStatus
+    let feed: FeedState?
+    /// このアカウントのリポジトリのグループ（並べるだけで、ここではグループ分けをしない）
+    let repositories: [RepositoryGroup]
+    /// このアカウントの折りたたみの状態
+    let expansion: AccountExpansion
+    let actions: ThreadListActions
+
+    private var account: AccountID { status.account.id }
+
+    var body: some View {
+        let disclosure = AccountDisclosure(status: status, feed: feed, expansion: expansion)
+        // 折りたたんでも、取得の状態と操作の失敗は出し続ける（`AccountSectionHeader`）
+        if disclosure.showsThreads && !disclosure.isCollapsed {
+            if repositories.isEmpty {
                 Text("No unread notifications")
                     .foregroundStyle(.secondary)
                     .sectionNote()
+                    .padding(.top, ListLayout.sectionSpacing)
             }
-        }
-        .padding(.top, isFirst ? 0 : ListLayout.accountSpacing)
-        if showsList {
             ForEach(repositories) { group in
-                RepositoryGroupView(
-                    group: group, account: account.id, expansion: expansion, actions: actions,
-                    isFirst: group.id == repositories.first?.id)
+                RepositoryHeadingView(group: group, account: account, expansion: expansion, actions: actions)
+                    .equatable()
+                    .padding(
+                        .top,
+                        group.id == repositories.first?.id ? ListLayout.sectionSpacing : ListLayout.repositorySpacing
+                    )
+                    .padding(.leading, ListLayout.contentIndent)
+                if !expansion.isRepositoryCollapsed(group.repository) {
+                    ForEach(group.threads) { thread in
+                        ThreadRow(
+                            thread: thread,
+                            open: { actions.open(thread, account) },
+                            markRead: { actions.markRead(thread, account) },
+                            markDone: { actions.markDone(thread, account) }
+                        )
+                        .equatable()
+                        .padding(.top, ListLayout.threadSpacing)
+                        .padding(.leading, ListLayout.contentIndent)
+                    }
+                }
             }
         }
     }
@@ -138,5 +166,9 @@ struct AccountDisclosure: Equatable {
             case .unavailable, .disabled: false
             }
         isCollapsed = showsThreads && isStoredCollapsed
+    }
+
+    @MainActor init(status: AccountStatus, feed: FeedState?, expansion: AccountExpansion) {
+        self.init(tokenState: status.tokenState, feed: feed, isStoredCollapsed: expansion.isCollapsed)
     }
 }

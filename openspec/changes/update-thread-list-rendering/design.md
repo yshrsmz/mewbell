@@ -42,18 +42,21 @@ MenuBarContentView                 ← NotificationStore.feeds / repositories �
 2. リポジトリの見出し（今の `RepositoryGroupView` の見出しの部分）。
 3. スレッドの行（`ThreadRow`）。
 
-- `ForEach(accounts) { ForEach(groups) { 見出し; ForEach(threads) { 行 } } }` の入れ子の `ForEach` で書き、`LazyVStack` に平らに展開させる。区画と見出しの View は、本体を `VStack` で包まずに返す（包むとその下が 1 つの要素になり、遅延しない）。
-- 間隔は `spacing: 0` にし、今の `VStack` の間隔（アカウント間 16、区画の中 8、グループ間 10、グループの中 2）を、各要素の上の余白で再現する。どの要素の前にどの余白を置くかは、並べる側（`NotificationListView`）が「前の要素の種類」から決める。字下げ（`ListLayout.contentIndent`）はリポジトリの見出しと行に付ける。寸法は `ListLayout` に足す（A9。役割でまとめる）。
-- `AccountSectionView` と `RepositoryGroupView` は、区画の上の部分とリポジトリの見出しだけを描く View に縮める。名前は役割に合わせて改める（`AccountSectionHeader`、`RepositoryHeadingView` など。実装で決め、`docs/architecture.md` に名前が無いことは確かめ済み）。
+- `ForEach(accounts) { 区画の上の部分; ForEach(groups) { 見出し; ForEach(threads) { 行 } } }` の入れ子の `ForEach` で書き、`LazyVStack` に平らに展開させる。リポジトリの見出しと行を並べる部分は、アカウントごとの View（`AccountThreadList`）にする。この View は本体を `VStack` で包まずに、見出しと行を 1 つずつ返す（包むとその下が 1 つの要素になり、遅延しない）。アカウントごとに分けるのは、折りたたみの状態（`AccountExpansion`）をアカウントごとに観測するため（A3。`NotificationListView` が全アカウントの開閉を読むと、1 つの開閉で一覧全体の `body` が走る）。
+- 間隔は `spacing: 0` にし、今の `VStack` の間隔（アカウント間 16、区画の中 8、グループ間 10、グループの中 2）を、各要素の上の余白で再現する。余白は要素を並べる側が付け、要素の View は兄弟の位置（最初かどうか）を知らない。アカウントの間は `NotificationListView` が、区画の中（最初の見出しの前は 8、見出しの間は 10、行の前は 2）は `AccountThreadList` が決める。字下げ（`ListLayout.contentIndent`）もリポジトリの見出しと行に並べる側で付ける。寸法は `ListLayout` に足す（A9。役割でまとめる）。
+- 区画の上の部分は `AccountSectionHeader`（見出し、取得の状態、操作の失敗、トークンの案内を 1 つの `VStack` に入れた 1 つの要素）、リポジトリの見出しは `RepositoryHeadingView` にする。今の `AccountSectionView` と `RepositoryGroupView` は無くす。「No unread notifications」は一覧の中身なので `AccountThreadList` が出す。
+- 区画の上の部分と `AccountThreadList` は、どちらも見出しの開閉の状態（`AccountDisclosure`）を使うので、`AccountStatus`・`FeedState`・`AccountExpansion` から作る `AccountDisclosure.init` を足し、それぞれの `body` で作る（`NotificationListView` で作ると、全アカウントの開閉を読むことになる）。
 - 要素の ID は、アカウントの ID・リポジトリ名・スレッドの ID から作る（アカウントをまたいで同じスレッドの ID やリポジトリ名があり得るので、アカウントの ID を含める）。`ForEach` の入れ子では、外側の ID の下に内側の ID が付くので、`ForEach` の `id` は今のまま（`AccountStatus.id`、`RepositoryGroup.id`、`NotificationThread.id`）でよい。
 - 採らなかった案:
   - `AccountSectionView` の中の `VStack` だけを `LazyVStack` にする: 入れ子の `LazyVStack` は外側の `VStack` から全体の高さを求められ、結局すべて作る。
   - `List` にする: 行の塗り・ホバー・区切り線・余白が `NSTableView` の流儀になり、`HoverHighlightButtonStyle`（A16）や、ボタンの位置とスクロールバーの分の幅の要件（spec「スクロールバーによる一覧の幅」）を作り直すことになる。
   - 平らな配列（`[ListItem]` の enum）を store か View で作って 1 つの `ForEach` で回す: 入れ子の `ForEach` で同じ遅延生成になるので、型を足す理由が無い（A9）。
+  - 区画とグループの View が `isFirst` を受け取り、自分の上の余白を決める: 要素が兄弟の中での位置という外側の様子を知ることになる。遅延生成と描き直しの回数は今の形と同じ。
+  - `NotificationListView` が入れ子の `ForEach` をすべて持つ: 全アカウントの折りたたみの状態を 1 つの View で読み、A3 の観測の粒度から外れる。
 
 ### D2. 行とリポジトリの見出しを値で比べる（A4・A9）
 
-`ThreadRow` を `Equatable` にし、表示に使う値（`thread`。`details` を含む）だけを比べる。操作のクロージャは比べない。並べる側で `.equatable()` を付け、値が同じなら `body` を評価しない。リポジトリの見出しも同じく、`group.repository`・件数・スレッドの ID の並び（Done の確認を取り消す `ConfirmingButton.target`）とアカウントの ID で比べる。
+`ThreadRow` を `Equatable` にし、表示に使う値（`thread`。`details` を含む）だけを比べる。操作のクロージャは比べない。並べる側で `.equatable()` を付け、値が同じなら `body` を評価しない。リポジトリの見出し（`RepositoryHeadingView`）も同じく、グループ（`RepositoryGroup`。リポジトリ名とスレッド。Done の確認を取り消す `ConfirmingButton.target` はスレッドの ID の並び）とアカウントの ID で比べる。
 
 - クロージャを比べなくてよいのは、どの行のクロージャも「`ThreadListActions` の同じ操作を、その行のスレッドとアカウントで呼ぶ」もので、スレッドとアカウントが同じなら振る舞いも同じだから。`ThreadListActions` の中身は `MenuBarContentView` が `NotificationStore` の同じインスタンスへの呼び出しとして作り、入れ替わらない。
 - 折りたたみの状態（`AccountExpansion`）は `@Observable` で、読む View は Observation で描き直されるので、比べる値に入れない。
@@ -85,8 +88,8 @@ MenuBarContentView                 ← NotificationStore.feeds / repositories �
 - [`LazyVStack` の理想の高さが、作っていない行の分を見積もりで返し、ポップオーバーの高さが今と違う・開いた後に揺れる] → 中身が 480pt を超えるときは 480pt に切られるので、揺れるのは 480pt 近くの件数のとき。手元で 1 件・数件・480pt 前後・500 件で開いて確かめる。揺れるときは、中身の高さを `onGeometryChange` で測って `frame(height:)` にする形を検討する。
 - [開閉のアニメーションで、`LazyVStack` の子の出し入れの見た目が変わる] → 今と同じ `.snappy(duration: 0.2)` で、行が上から畳まれるかを手元で確かめる。
 - [画面の外に出た行とリポジトリの見出しの `@State`（ホバー、Done の確認）が、作り直しで消える] → ホバーは画面の外では意味が無い。Done の確認の表示が、スクロールで見えなくなって戻ると消えるのは、取り消しと同じで安全側なので受け入れる。
-- [値での比較で、表示に使う値を比べ忘れると、行が古いまま残る] → 比べる値は `thread` と `account` 全体にし、フィールドを選んで比べない。比べ方を単体テストで確かめる（詳細が付いたスレッドは別の値になること）。
-- [計測していない推定で進める] → 最初のタスクで今の形を Instruments（SwiftUI のテンプレート）で計測し、推定と違えば tasks.md を直してから進める。
+- [値での比較で、表示に使う値を比べ忘れると、行が古いまま残る] → 比べる値は `thread`（見出しは `group` とアカウントの ID）の全体にし、フィールドを選んで比べない。比べ方を単体テストで確かめる（詳細が付いたスレッドは別の値になること）。
+- [計測していない推定で進める] → 最初のタスクで今の形を計測し、推定と違えば tasks.md を直してから進める。計測は、`NSHostingView` に一覧を載せて `ThreadRow` の `body` が評価された回数を数える、コミットしない一時的なテストで行う（Instruments で測るには起動したアプリに 500 件を入れる仕組みが要り、この change の範囲を超えるため）。ポップオーバーを開いてから描き終わるまでの時間は測らない。
 
 ## セキュリティ
 

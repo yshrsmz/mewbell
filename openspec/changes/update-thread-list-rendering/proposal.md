@@ -7,7 +7,7 @@
 - 一覧（`NotificationListView`）は `ScrollView` の中に普通の `VStack` を入れ子にしているので、見えていない行も含めて 500 行の `ThreadRow` を開くたびに作り、レイアウトする。行ごとに `TimelineView`、`mask`（`compositingGroup` の合成）、`contextMenu`、ホバーの追跡、アクセシビリティの操作を持つので、1 行あたりも軽くない。
 - `MenuBarContentView` が `NotificationStore.feeds` を読むので、ポーリングごと（取得の時刻や Diagnostics の値が変わる）、詳細の取得ごと、既読・Done を 1 件押すごとに一覧全体の `body` が走る。`ThreadRow` には毎回作り直すクロージャを渡しているので、SwiftUI は中身が同じ行も飛ばせず、500 行すべての `body` を評価し直す。
 
-計測（Instruments）はまだで、上はコードからの推定である。実装の最初に計測し、効果も同じ方法で確かめる。
+計測はまだで、上はコードからの推定である。実装の最初に計測し、効果も同じ方法で確かめる（方法は design.md の Risks）。
 
 ## What Changes
 
@@ -31,7 +31,7 @@
 ## Impact
 
 - マイルストーン: 特定のマイルストーンには属さない保守の change（M4 の一覧の UI の性能の改善）。
-- 変更するもの: `Mewbell/UI/` の `NotificationListView.swift`、`AccountSectionView.swift`、`RepositoryGroupView.swift`、`ThreadRow.swift`（必要なら `ListLayout.swift`）。テストは `MewbellTests/` に、行と見出しの比べ方のテストを足す。`docs/architecture.md` に、一覧の描画の形（遅延生成と値での比較）を原則として足すかを design で決める。
+- 変更するもの: `Mewbell/UI/` の `NotificationListView.swift`、`AccountSectionView.swift`（`AccountSection.swift` に改名）、`RepositoryGroupView.swift`（`RepositoryHeadingView.swift` に改名）、`ThreadRow.swift`、`ListLayout.swift`。テストは `MewbellTests/` に、行と見出しの比べ方のテストを足す。`docs/architecture.md` に、一覧の描画の形（遅延生成と値での比較）を原則として足すかを design で決める。
 - トークン・gh サブプロセス・ネットワーク・URL を開く処理: 触れない。開く操作は今の `ThreadListActions.open` をそのまま呼ぶ。
 - トークンの永続化に関わる変更は無い。
 - 外部依存は足さない。

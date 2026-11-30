@@ -58,14 +58,18 @@ struct NotificationListView: View {
             ScrollView {
                 // 見えている分だけ作るように、区画の上の部分・リポジトリの見出し・スレッドの行を、この `LazyVStack` の
                 // 直接の子として平らに並べる（区画やグループを `VStack` で包むと、その中はすべて作られる）。
-                // 間隔は各要素の上に付ける（`ListLayout`）
+                // 要素の間隔は、要素を並べる側が要素の上に付ける（`ListLayout`）
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(shown) { status in
-                        AccountSectionView(
+                        let accountExpansion = expansion.state(for: status.id)
+                        AccountSectionHeader(
+                            status: status, feed: feeds[status.id], participatingOnly: participatingOnly(status.id),
+                            expansion: accountExpansion, actions: actions
+                        )
+                        .padding(.top, status.id == shown.first?.id ? 0 : ListLayout.accountSpacing)
+                        AccountThreadList(
                             status: status, feed: feeds[status.id], repositories: repositories[status.id] ?? [],
-                            participatingOnly: participatingOnly(status.id),
-                            expansion: expansion.state(for: status.id), actions: actions,
-                            isFirst: status.id == shown.first?.id)
+                            expansion: accountExpansion, actions: actions)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
