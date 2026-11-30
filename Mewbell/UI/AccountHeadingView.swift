@@ -17,7 +17,6 @@ struct AccountHeadingView: View {
     @State private var actionsWidth: CGFloat = 0
 
     private var account: Account { status.account }
-    private var disclosure: AccountDisclosure { AccountDisclosure(status: status, feed: feed, expansion: expansion) }
 
     /// 確認の表示はマウスを外しても出し続ける
     private var showsActions: Bool { isHovering || confirming != nil }
@@ -29,6 +28,7 @@ struct AccountHeadingView: View {
     }
 
     var body: some View {
+        let disclosure = AccountDisclosure(status: status, feed: feed, expansion: expansion)
         // 操作のボタンは開閉のボタンの中に入れず、上に重ねる（見出しのクリックと奪い合わないように。リポジトリの見出しと同じ）
         DisclosureButton(
             isCollapsed: disclosure.isCollapsed, name: account.displayName,

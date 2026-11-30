@@ -38,9 +38,9 @@ MenuBarContentView                 ← NotificationStore.feeds / repositories �
 
 `NotificationListView` の `ScrollView` の中を `LazyVStack(alignment: .leading, spacing: 0)` にし、その直接の子を次の 3 種類の要素にする。
 
-1. アカウントの区画の上の部分（見出し、取得の状態、操作の失敗、トークンの案内、「No unread notifications」）。区画ごとに 1 つの要素。
+1. アカウントの区画の上の部分（見出し、取得の状態、操作の失敗、トークンの案内）。区画ごとに 1 つの要素。
 2. リポジトリの見出し（今の `RepositoryGroupView` の見出しの部分）。
-3. スレッドの行（`ThreadRow`）。
+3. スレッドの行（`ThreadRow`）と、未読が無いときの「No unread notifications」。
 
 - `ForEach(accounts) { 区画の上の部分; ForEach(groups) { 見出し; ForEach(threads) { 行 } } }` の入れ子の `ForEach` で書き、`LazyVStack` に平らに展開させる。リポジトリの見出しと行を並べる部分は、アカウントごとの View（`AccountThreadList`）にする。この View は本体を `VStack` で包まずに、見出しと行を 1 つずつ返す（包むとその下が 1 つの要素になり、遅延しない）。アカウントごとに分けるのは、折りたたみの状態（`AccountExpansion`）をアカウントごとに観測するため（A3。`NotificationListView` が全アカウントの開閉を読むと、1 つの開閉で一覧全体の `body` が走る）。
 - 間隔は `spacing: 0` にし、今の `VStack` の間隔（アカウント間 16、区画の中 8、グループ間 10、グループの中 2）を、各要素の上の余白で再現する。余白は要素を並べる側が付け、要素の View は兄弟の位置（最初かどうか）を知らない。アカウントの間は `NotificationListView` が、区画の中（最初の見出しの前は 8、見出しの間は 10、行の前は 2）は `AccountThreadList` が決める。字下げ（`ListLayout.contentIndent`）もリポジトリの見出しと行に並べる側で付ける。寸法は `ListLayout` に足す（A9。役割でまとめる）。
