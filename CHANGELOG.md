@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/yshrsmz/mewbell/compare/v0.7.0...v0.7.1) (2026-11-30)
+
+
+### Performance Improvements
+
+* 未読が多いときの一覧の描画を軽くする（update-thread-list-rendering） ([#107](https://github.com/yshrsmz/mewbell/issues/107)) ([388ed9b](https://github.com/yshrsmz/mewbell/commit/388ed9b555c63c71069ff6b6c7f1063dcb11e40a))
+
 ## [0.7.0](https://github.com/yshrsmz/mewbell/compare/v0.6.0...v0.7.0) (2026-10-19)
 
 
