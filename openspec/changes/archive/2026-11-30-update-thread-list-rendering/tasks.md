@@ -2,7 +2,7 @@
 
 ## 1. 計測の土台
 
-- [ ] 1.1 `NotificationListView.swift` に、2 アカウント・計 500 件（リポジトリ 30 ほど、件名の長さと詳細の有無を混ぜる）の未読を持つプレビュー「500 unread」を足す。データはダミーの値だけにし、トークンや本物の形式の値を入れない。Xcode のプレビューで一覧が出ることを確かめる。
+- [x] 1.1 `NotificationListView.swift` に、2 アカウント・計 500 件（リポジトリ 30 ほど、件名の長さと詳細の有無を混ぜる）の未読を持つプレビュー「500 unread」を足す。データはダミーの値だけにし、トークンや本物の形式の値を入れない。Xcode のプレビューで一覧が出ることを確かめる。
 - [x] 1.2 今の形（main）で、コミットしない一時的なテスト（design.md の Risks）で、1・5・18・500 件の一覧を開いたとき、ポーリングの更新を受けたとき（取得の時刻と操作のクロージャが変わる）、見えている行を 1 件 Done にしたときに `ThreadRow` の `body` が評価される回数と、一覧の高さを数える。結果を PR 本文に書く。推定（proposal.md の Why）と違えば、先に design.md と tasks.md を直す。
 
 ## 2. 遅延生成（D1）
@@ -10,7 +10,7 @@
 - [x] 2.1 `AccountSectionView` を、区画の上の部分だけの `AccountSectionHeader` と、リポジトリの見出しとスレッドの行（と未読が無いことの表示）を包まずに返す `AccountThreadList` に分ける。`RepositoryGroupView` を無くし、リポジトリの見出しを `RepositoryHeadingView` にする。要素の View には兄弟の中での位置（最初かどうか）を渡さない。
 - [x] 2.2 `NotificationListView` の `ScrollView` の中を `LazyVStack(alignment: .leading, spacing: 0)` と入れ子の `ForEach` にし、アカウントの区画の上の部分・リポジトリの見出し・スレッドの行を直接の子として並べる。今の間隔（16・8・10・2）と字下げを、要素を並べる側（アカウントの間は `NotificationListView`、区画の中は `AccountThreadList`）が要素の上の余白と `ListLayout` の値で付ける。一時的なテストで、畳んだ区画・未読 0 件・取得の失敗・トークンを取れない状態などを混ぜた一覧の高さが main と同じことを確かめる。
 - [x] 2.3 手元で、1 件・数件・480pt 前後・500 件でポップオーバーを開き、高さが今と同じで、開いた後に揺れないことを確かめる。揺れるときは design.md の Risks の対処を行い、design.md に今の形として書く。
-- [ ] 2.4 手元で、アカウントとリポジトリの開閉のアニメーション、開閉の間のスクロールバーの隠し方、スクロールバーの分の幅（spec「スクロールバーによる一覧の幅」の Scenario。「常に」の表示で Done して一覧が収まる場合を含む）、行と見出しのホバーのボタン、コンテキストメニュー、VoiceOver での行と見出しの操作が今と同じことを確かめる。
+- [x] 2.4 手元で、アカウントとリポジトリの開閉のアニメーション、開閉の間のスクロールバーの隠し方、スクロールバーの分の幅（spec「スクロールバーによる一覧の幅」の Scenario。「常に」の表示で Done して一覧が収まる場合を含む）、行と見出しのホバーのボタン、コンテキストメニュー、VoiceOver での行と見出しの操作が今と同じことを確かめる。
 
 ## 3. 値での比較（D2）
 
@@ -30,7 +30,7 @@
 
 ## 6. 確認
 
-- [ ] 6.1 `xcodebuild -project Mewbell.xcodeproj -scheme Mewbell test`、`bash scripts/lint.sh`、`MEWBELL_WARNINGS_AS_ERRORS=YES` の Debug と Release のビルド、`pnpm exec openspec validate --all --strict` が通ることを確かめる。`bash scripts/run.sh` で起動し、本物のアカウントでポップオーバーを開いて、一覧の表示・開く・既読・Done・開閉が今と同じことを確かめる。
+- [x] 6.1 `xcodebuild -project Mewbell.xcodeproj -scheme Mewbell test`、`bash scripts/lint.sh`、`MEWBELL_WARNINGS_AS_ERRORS=YES` の Debug と Release のビルド、`pnpm exec openspec validate --all --strict` が通ることを確かめる。`bash scripts/run.sh` で起動し、本物のアカウントでポップオーバーを開いて、一覧の表示・開く・既読・Done・開閉が今と同じことを確かめる。
 
 ## 7. レビュー
 
