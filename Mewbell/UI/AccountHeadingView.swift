@@ -5,7 +5,6 @@ import SwiftUI
 struct AccountHeadingView: View {
     let status: AccountStatus
     let feed: FeedState?
-    let disclosure: AccountDisclosure
     let participatingOnly: Bool
     /// このアカウントの折りたたみの状態
     let expansion: AccountExpansion
@@ -18,6 +17,7 @@ struct AccountHeadingView: View {
     @State private var actionsWidth: CGFloat = 0
 
     private var account: Account { status.account }
+    private var disclosure: AccountDisclosure { AccountDisclosure(status: status, feed: feed, expansion: expansion) }
 
     /// 確認の表示はマウスを外しても出し続ける
     private var showsActions: Bool { isHovering || confirming != nil }

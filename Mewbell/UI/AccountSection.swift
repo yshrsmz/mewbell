@@ -14,11 +14,10 @@ struct AccountSectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: ListLayout.sectionSpacing) {
-            // ホバーと確認の状態は見出しが持つ（マウスを載せるたびに、区画のスレッドまで描き直さないように）
+            // ホバーと確認の状態は見出しが持つ（マウスを載せるたびに、取得の状態などまで描き直さないように）
             AccountHeadingView(
-                status: status, feed: feed,
-                disclosure: AccountDisclosure(status: status, feed: feed, expansion: expansion),
-                participatingOnly: participatingOnly, expansion: expansion, actions: actions)
+                status: status, feed: feed, participatingOnly: participatingOnly, expansion: expansion,
+                actions: actions)
             switch status.tokenState {
             case .fetching where feed == nil:
                 Text("Checking gh…")
