@@ -237,7 +237,10 @@ private struct HidesScrollIndicatorsWhileAnimating: ViewModifier {
         dave.id: FeedState(phase: .loaded(updatedAt: now), threads: threads(for: dave, count: 200)),
     ]
     return NotificationListView(
-        statuses: [AccountStatus(account: alice, tokenState: .ready), AccountStatus(account: dave, tokenState: .ready)],
+        statuses: [
+            AccountStatus(account: alice, tokenState: .ready),
+            AccountStatus(account: dave, tokenState: .ready),
+        ],
         feeds: feeds, repositories: feeds.mapValues { RepositoryGroup.groups(from: $0.threads) },
         expansion: ListExpansion(), actions: .none
     )
