@@ -7,7 +7,7 @@ cask "mewbell" do
   desc "Menu bar app for GitHub notifications across gh CLI accounts"
   homepage "https://github.com/yshrsmz/mewbell"
 
-  depends_on macos: :tahoe
+  depends_on macos: :golden_gate
 
   app "Mewbell.app"
 

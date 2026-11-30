@@ -3,7 +3,7 @@
 schema: spec-driven
 
 context: |
-  Mewbell: macOS 26+ のメニューバー常駐 GitHub 通知クライアント。Swift 6 / SwiftUI、App Sandbox なし、MIT、public。
+  Mewbell: macOS 27+（arm64）のメニューバー常駐 GitHub 通知クライアント。Swift 6 / SwiftUI、App Sandbox なし、MIT、public。
   中核の価値: gh CLI の認証情報（~/.config/gh/hosts.yml + `gh auth token --hostname --user`）を再利用し、
   PAT / GitHub App が使えないガバナンス下の GHE 環境でも動くこと。アプリ独自の認証導線は持たない。
   対象ホスト: github.com、GHE Cloud データレジデンシー (*.ghe.com → api.<host>)、GHES 3.13+ (<host>/api/v3)。

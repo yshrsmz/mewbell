@@ -98,6 +98,8 @@
   ],
   "build-settings": {
     "ALWAYS_SEARCH_USER_PATHS": "NO",
+    // 対応 OS の macOS 27 は Apple シリコンだけで動く。書かないと Xcode の既定（ARCHS_STANDARD）で x86_64 も作る
+    "ARCHS": "arm64",
     "ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS": "YES",
     "CLANG_ANALYZER_NONNULL": "YES",
     "CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION": "YES_AGGRESSIVE",
@@ -151,7 +153,7 @@
     "GCC_WARN_UNUSED_FUNCTION": "YES",
     "GCC_WARN_UNUSED_VARIABLE": "YES",
     "LOCALIZATION_PREFERS_STRING_CATALOGS": "YES",
-    "MACOSX_DEPLOYMENT_TARGET": "26.0",
+    "MACOSX_DEPLOYMENT_TARGET": "27.0",
     // release-please が書き換える（release-please-config.json）。Mewbell と MewbellTests で共有する
     "CURRENT_PROJECT_VERSION": "$(MARKETING_VERSION)",
     // x-release-please-start-version

@@ -9,7 +9,7 @@ macOS のメニューバーに常駐し、複数の GitHub アカウント（git
 
 ## インストール
 
-macOS 26 以降で動きます。先に [gh CLI](https://cli.github.com/) を入れて `gh auth login` でログインしておいてください。
+macOS 27 以降（Apple シリコンの Mac）で動きます。macOS 26 の Mac と Intel Mac では、[0.7.2](https://github.com/yshrsmz/mewbell/releases/tag/v0.7.2) までの版を使ってください。先に [gh CLI](https://cli.github.com/) を入れて `gh auth login` でログインしておいてください。
 
 ### Homebrew
 
@@ -84,8 +84,8 @@ Releases から入れた場合は、`/Applications/Mewbell.app` をゴミ箱に�
 
 ## 動作環境
 
-- macOS 26 以降
-- 開発には Xcode 27.2 以降が必要です（プロジェクトは JSON 形式の `project.xcproj`。2026 年 10 月時点では beta）
+- macOS 27 以降（Apple シリコンの Mac）。macOS 26 の Mac と Intel Mac では 0.7.2 までの版が動きます
+- 開発には Xcode 27.2 以降が必要です（プロジェクトは JSON 形式の `project.xcproj`）
 
 ## 開発
 
