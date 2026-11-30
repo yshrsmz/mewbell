@@ -3,7 +3,7 @@
 macOS のメニューバーに常駐し、複数の GitHub アカウント（github.com / GHE Cloud データレジデンシー `*.ghe.com` / GHES 3.13+）の通知をまとめて受け取るネイティブアプリ。認証は **gh CLI の認証情報を再利用する**のが最大の特徴で、アプリ独自のログイン導線（PAT 入力・OAuth App）は持たない。
 
 - 言語: Swift 6 / SwiftUI（必要箇所のみ AppKit）
-- 対応 OS: macOS 26 以上
+- 対応 OS: macOS 27 以上（Apple シリコンだけ。`ARCHS` は `arm64`）
 - App Sandbox: 無効（gh をサブプロセス実行するため）
 - 配布: public リポジトリ・MIT。GitHub Releases の zip と自分の Homebrew tap（`yshrsmz/homebrew-tap`）の Cask。署名は ad-hoc のままで notarize はせず、自動更新（Sparkle など）も入れない。リリースは release-please と `.github/workflows/release.yml` で自動化している（`openspec/specs/distribution/`）
 - Bundle ID: `com.codingfeline.mewbell`

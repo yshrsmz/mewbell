@@ -14,7 +14,8 @@ readonly VERIFY_APP_FORBIDDEN_ENTITLEMENTS=(
   com.apple.security.cs.allow-jit
   com.apple.security.cs.disable-executable-page-protection
 )
-readonly VERIFY_APP_REQUIRED_ARCHS=(arm64 x86_64)
+# 対応 OS の macOS 27 は Apple シリコンだけで動くので、x86_64 は求めない
+readonly VERIFY_APP_REQUIRED_ARCHS=(arm64)
 
 verify_app() {
   local app="$1" version="$2"

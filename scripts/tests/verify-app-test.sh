@@ -12,8 +12,8 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 printf 'int main(void) { return 0; }\n' >"$work/main.c"
-clang -arch arm64 -arch x86_64 -o "$work/universal" "$work/main.c"
-clang -arch arm64 -o "$work/arm64-only" "$work/main.c"
+clang -arch arm64 -o "$work/arm64" "$work/main.c"
+clang -arch x86_64 -o "$work/x86_64" "$work/main.c"
 
 # write_entitlements <key> → $work/<key>.entitlements（その entitlement だけを true にする）
 write_entitlements() {
@@ -31,7 +31,7 @@ EOF
 
 # make_app <name> [binary] [bundle-id] [version] → $work/<name>/Mewbell.app を作る（署名はしない）
 make_app() {
-  local name="$1" binary="${2:-universal}" bundle_id="${3:-com.codingfeline.mewbell}" version="${4:-1.2.3}"
+  local name="$1" binary="${2:-arm64}" bundle_id="${3:-com.codingfeline.mewbell}" version="${4:-1.2.3}"
   local app="$work/$name/Mewbell.app"
   mkdir -p "$app/Contents/MacOS"
   cp "$work/$binary" "$app/Contents/MacOS/Mewbell"
@@ -82,7 +82,7 @@ expect() {
 
 app="$(make_app valid)"
 sign -o runtime "$app"
-expect pass "正常な .app は通る" "$app"
+expect pass "arm64 だけの正常な .app は通る" "$app"
 
 # 禁止の entitlement の一覧（VERIFY_APP_FORBIDDEN_ENTITLEMENTS）を回すと実装の写しになるので、代表の 1 つで確かめる
 key=com.apple.security.cs.disable-library-validation
@@ -100,11 +100,11 @@ plutil -insert NSAppTransportSecurity -json '{"NSAllowsArbitraryLoads":true}' "$
 sign -o runtime "$app"
 expect fail "ATS の例外があると落ちる" "$app" 1.2.3 "NSAppTransportSecurity"
 
-app="$(make_app single-arch arm64-only)"
+app="$(make_app intel x86_64)"
 sign -o runtime "$app"
-expect fail "arm64 だけだと落ちる" "$app" 1.2.3 "x86_64"
+expect fail "x86_64 だけだと、arm64 が無いことを表示して落ちる" "$app" 1.2.3 "arm64 がありません"
 
-app="$(make_app bundle-id universal com.example.other)"
+app="$(make_app bundle-id arm64 com.example.other)"
 sign -o runtime "$app"
 expect fail "CFBundleIdentifier が違うと落ちる" "$app" 1.2.3 "CFBundleIdentifier"
 
