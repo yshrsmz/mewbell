@@ -3,6 +3,6 @@
   "private": true,
   "description": "Dev tooling for Mewbell (OpenSpec CLI). Not part of the app.",
   "devDependencies": {
-    "@fission-ai/openspec": "2.1.1"
+    "@fission-ai/openspec": "2.2.0"
   }
 }
