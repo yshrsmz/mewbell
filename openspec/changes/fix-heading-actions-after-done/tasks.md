@@ -7,8 +7,8 @@
 
 ## 2. テストと lint
 
-- [ ] 2.1 `xcodebuild -project Mewbell.xcodeproj -scheme Mewbell test` を回し、通ることを確かめる
-- [ ] 2.2 `bash scripts/lint.sh` が通ることを確かめる
+- [x] 2.1 `xcodebuild -project Mewbell.xcodeproj -scheme Mewbell test` を回し、通ることを確かめる 結果: 472 tests in 105 suites が通った
+- [x] 2.2 `bash scripts/lint.sh` が通ることを確かめる
 
 ## 3. 手元での確認（spec の Scenario ごと。T7）
 
