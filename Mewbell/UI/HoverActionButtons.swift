@@ -55,22 +55,29 @@ extension HoverActionButtons where Buttons == EmptyView {
 }
 
 extension View {
-    /// 見出しの右端に、ホバーのボタンの並びを重ねる。ボタンは常に並べて幅を測っておき、出さないときは見えず・押せず・
-    /// 読まれないようにする（出してから測ると、最初のホバーの 1 フレームだけ、見出しの中身がボタンに重なる）。
-    /// 測った幅は `width` に入れる。見出しの中身は、ボタンを出している間はその幅の手前で省略する
+    /// 見出しの右端に、ホバーのボタンの並びを重ねる。ボタンは出すときだけ置く（置いたまま押せる・押せないを切り替えると、
+    /// ポップオーバーでは、上の見出しが消えてカーソルの下に繰り上がった見出しのボタンへのクリックが、下の見出しに届く）。
+    /// 幅は、見えず・押せず・読まれない複製で常に測っておく（出してから測ると、最初のホバーの 1 フレームだけ、見出しの中身が
+    /// ボタンに重なる）。測った幅は `width` に入れる。見出しの中身は、ボタンを出している間はその幅の手前で省略する
     func headingActions<Buttons: View>(
         isShown: Bool, width: Binding<CGFloat>, @ViewBuilder buttons: () -> Buttons
     ) -> some View {
-        overlay(alignment: .trailing) {
-            HoverActionButtons(buttons: buttons)
-                .onGeometryChange(for: CGFloat.self) {
-                    $0.size.width
-                } action: {
-                    width.wrappedValue = $0
+        let buttons = buttons()
+        return
+            background(alignment: .trailing) {
+                HoverActionButtons { buttons }
+                    .hidden()
+                    .accessibilityHidden(true)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.width
+                    } action: {
+                        width.wrappedValue = $0
+                    }
+            }
+            .overlay(alignment: .trailing) {
+                if isShown {
+                    HoverActionButtons { buttons }
                 }
-                .opacity(isShown ? 1 : 0)
-                .allowsHitTesting(isShown)
-                .accessibilityHidden(!isShown)
-        }
+            }
     }
 }
