@@ -66,12 +66,12 @@ jobs:
           bash scripts/check-architecture.sh
           bash scripts/tests/check-architecture-test.sh
 
-      - uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+      - uses: jdx/mise-action@a5ec3d509d64a7ab52a24d42140b1d69468bb72d # v5.7.1
         with:
           # タグと同じ v 付きで書く。Renovate は sha256 の更新でこの値をそのままタグ名にしてリリースを引くので、
           # v が無いと 404 になる。mise-action は先頭の v を取り除いてから使う
-          version: v2026.11.14
-          sha256: 6fa596291e9758106f761fea4f8e7fac6c3e7ff4714d5c0b9a76e16068db14f6 # SHASUMS256.txt の mise-v<version>-linux-x64 の行
+          version: v2026.12.19
+          sha256: 0ac81ba56d0b4fbe8830b1baf795ff40f98cde7ee930433d6b377f94dabad238 # SHASUMS256.txt の mise-v<version>-linux-x64 の行
           install_args: node pnpm
 
       - name: Install the OpenSpec CLI
